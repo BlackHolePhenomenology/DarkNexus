@@ -1,0 +1,6 @@
+# Python dependencies of DarkNexus (installed into .venv by build.py).
+# Tested with: numpy 2.5.5, scipy 1.18.1, pandas 3.1.2, matplotlib 3.11.2 (Python 3.12).
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+matplotlib>=3.7

@@ -24,7 +24,7 @@ def _findRoot():
 ROOTDIR = _findRoot()
 BLACKHAWKDIR = ROOTDIR / "blackhawk_v3.0"
 BLACKHAWKFILE = (
-    BLACKHAWKDIR / "paperCheck.txt"
+    BLACKHAWKDIR / "DarkNexusInput.txt"
 )  # parameter file edited before every run
 BLACKHAWK_RESULTS = (
     BLACKHAWKDIR / "results"
