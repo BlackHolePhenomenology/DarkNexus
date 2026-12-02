@@ -80,7 +80,13 @@ def runBlackHawk(
 
     result = subprocess.run(
         [f"./{executable}", BLACKHAWKFILE.name],
-        input="y\ny\n",  # answers the interactive prompts (verify these are the overwrite questions)
+        # With full_output = 1, BlackHawk asks two questions on stdin (checked in
+        # BlackHawk_inst.c and src/general.c of v3.0):
+        #   1. "Do you want to continue?" after the memory estimate (always asked)
+        #   2. "Do you want to overwrite data?" (only if destination_folder exists)
+        # Any answer other than y/n makes BlackHawk exit without output, which the
+        # fresh-file check below turns into an error.
+        input="y\ny\n",
         capture_output=True,
         text=True,
         cwd=BLACKHAWKDIR,  # replaces os.chdir

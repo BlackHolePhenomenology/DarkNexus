@@ -60,13 +60,22 @@ def main():
             om_rem = FPBH * OMEGADMH2
 
             omegaGoal = OMEGADMH2 - om_dm_ext - om_rem
-            setRelExtParameter("examples/cxsm_example.dat", "MA1", mdm)
-            om_dm = runRelExt(
-                "cxsm",
-                "examples/cxsm_example.dat",
-                "res.dat",
-                "{:.9f}".format(omegaGoal),
-            )
+            if omegaGoal > 0:
+                setRelExtParameter("examples/cxsm_example.dat", "MA1", mdm)
+                om_dm = runRelExt(
+                    "cxsm",
+                    "examples/cxsm_example.dat",
+                    "res.dat",
+                    "{:.9f}".format(omegaGoal),
+                )
+            else:
+                # PBH evaporation and remnants alone already reach (or overshoot) the
+                # observed DM density: no bath contribution can fix this point.
+                print(
+                    f"WARNING: evaporation + remnants give Omega h^2 = "
+                    f"{om_dm_ext + om_rem:.4e} >= {OMEGADMH2}; RelExt is skipped."
+                )
+                om_dm = np.nan
 
             print(
                 f"Omega h^2: ext = {om_dm_ext:.4e}, bath = {om_dm:.4e}, remnants = {om_rem:.4e}, "
@@ -81,8 +90,8 @@ def main():
                 "tail": tail,
                 "PBH_age": age,
                 "omega_PBH": om_rem,
-                # "omega_DM": om_dm,
-                # "omega_total": om_dm_ext + om_rem + om_dm,
+                "omega_DM": om_dm,  # NaN where RelExt was skipped (omegaGoal <= 0)
+                "omega_total": om_dm_ext + om_rem + om_dm,
             }
             rows.append(outputrow)
     df = pd.DataFrame(rows)

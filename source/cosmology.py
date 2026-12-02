@@ -6,8 +6,7 @@ import pandas as pd
 from scipy.integrate import cumulative_trapezoid
 from scipy.interpolate import PchipInterpolator
 from source.constants import GEV_TO_S, MPL, TRH
-
-GEFF_FILE = "RelExt/numdata/T_heff_geff.dat"
+from source.paths import GEFF_FILE  # absolute path, independent of the working directory
 
 # ---------------------------------------------------------------------------
 # Conventions (same names as in the rest of the project):
