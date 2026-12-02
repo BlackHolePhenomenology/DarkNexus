@@ -38,8 +38,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 # Directory and file names come from source/paths.py so they are defined in one place.
-# paths.py only imports os/pathlib, so this works before the venv exists. Its ROOTDIR is
-# not used: it is only found once BlackHawk has been downloaded.
+# paths.py only imports os/pathlib, so this works before the venv exists. Only the names
+# are taken from it; locations are built from ROOT, the folder of this script.
 sys.path.insert(0, str(ROOT))
 from source import paths as project_paths  # noqa: E402
 

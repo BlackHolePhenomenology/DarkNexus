@@ -11,14 +11,17 @@ from pathlib import Path
 
 def _findRoot():
     """Project root = nearest parent directory (starting at this file's folder) that
-    contains the blackhawk_v3.0 folder. Works wherever paths.py is placed in the project.
+    contains the RelExt folder. RelExt is part of the repository, so the root is found
+    even before build.py has downloaded BlackHawk. Works wherever paths.py is placed in
+    the project.
     """
     here = Path(__file__).resolve().parent
     for d in (here, *here.parents):
-        if (d / "blackhawk_v3.0").is_dir():
+        if (d / "RelExt").is_dir():
             return d
-    # Do not raise on import; use checkPaths() to get a clear error message.
-    return here
+    # Do not raise on import; checkPaths() reports what is missing. paths.py lives in
+    # source/, so its parent is the most likely project root.
+    return here.parent
 
 
 ROOTDIR = _findRoot()
@@ -43,7 +46,7 @@ def checkPaths(executables=("BlackHawk_inst.x",), need_geff=True):
     instead of failing later with a confusing error in the middle of a run."""
     missing = []
     if not BLACKHAWKDIR.is_dir():
-        missing.append(f"BlackHawk directory: {BLACKHAWKDIR}")
+        missing.append(f"BlackHawk directory: {BLACKHAWKDIR} (run: python3 build.py)")
     else:
         if not BLACKHAWKFILE.is_file():
             missing.append(f"parameter file: {BLACKHAWKFILE}")
