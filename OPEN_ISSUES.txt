@@ -1,0 +1,100 @@
+DarkNexus - open and potential issues
+=====================================
+
+Last updated: 2026-12-02
+
+
+1. Emission in the tail of the PBH evaporation is neglected
+-----------------------------------------------------------
+Where:  source/abundance.py, computeEvaporationDMYield() (tail estimate, TAIL_TOL)
+        source/hayward.py, haywardMassGrid() (x_min = 1.5e-2)
+        main.py, yieldVsTemperature() (emission after the grid is neglected)
+
+The time evolution stops at the last point of the mass grid. Particles emitted
+after that point are not counted. computeEvaporationDMYield() estimates the missing
+fraction as tail = dN/dt(last point) * t(last point) / N_tot and prints a warning
+if tail > TAIL_TOL (1e-3), but the missing part is not added to the yield.
+
+Cause: the Hayward greybody tables of BlackHawk only go up to l = 0.99
+(blackhawk_v3.0/src/tables/gamma_tables/hayward/), and BlackHawk refuses larger
+values. With fixed physical ell, l = l0 * M0 / M grows towards 1 as the BH
+approaches its remnant mass, so the final stage of the evaporation cannot be
+computed with BlackHawk. The grid currently ends at x_min = 1.5e-2, i.e.
+l = 1 / (1 + x_min) = 0.985.
+
+Possible solutions: extrapolate dN/dt and dM/dt beyond the last grid point
+(e.g. power law in (M - M_ext) fitted to the last grid points) and integrate the
+tail analytically; or extend the greybody tables beyond l = 0.99.
+
+
+2. Fixed number of grid points for the PBH time evolution
+---------------------------------------------------------
+Where:  source/abundance.py, N_GRID = 500, used in computeEvaporationDMYield()
+        source/hayward.py, haywardMassGrid()
+
+The mass grid always has N_GRID points, log-spaced in x = M / M_ext - 1. If the
+emission rate or dM/dt change quickly between two grid points (e.g. near the DM
+mass threshold T_H ~ m_DM, or close to the remnant), the time integration in
+evaporation.calcTimeDependence() and spectra.cumulativeEmission() becomes
+inaccurate. At the moment N_GRID has to be increased by hand.
+
+Every grid point is one BlackHawk run, so simply increasing N_GRID makes each
+parameter point slower.
+
+Possible solution: adaptive grid that refines where dN/dt or dM/dt change strongly
+between neighbouring points, and coarsens where they are smooth.
+
+
+3. H(T) assumes a radiation-dominated universe
+----------------------------------------------
+Where:  source/cosmology.py, H() and everything that uses it:
+        dTdt(), absdtdT(), computeTau(), integrateBHYield()
+        source/abundance.py, calcPBHYield() (assumes n_PBH / s is conserved)
+
+H(T) = sqrt(rho_rad / (3 MPL^2)) only includes the radiation bath, and the
+temperature-time relation assumes entropy conservation (s a^3 = const). This is
+not valid if
+  - the PBHs (or another matter component) contribute noticeably to the energy
+    density, e.g. a PBH-dominated (early matter-dominated) phase,
+  - the PBH evaporation injects entropy into the bath (dilutes Y_PBH and Y_DM),
+  - TRH is close to the end of reheating (non-standard expansion before TRH).
+
+Possible solution: solve the Friedmann equation together with the Boltzmann
+equations for radiation and PBH energy density, including entropy injection
+from evaporation.
+
+
+4. RelExt models other than cxsm do not work with DarkNexus yet
+---------------------------------------------------------------
+Where:  RelExt/md_<model>/main.cpp (all models except md_cxsm)
+        source/relext_interface.py, runRelExt()
+        main.py (model name "cxsm", input file, and parameter "MA1" are hard-coded)
+
+runRelExt() calls the RelExt executable as
+    ./<model> <input file> <output file> <omega goal>
+and reads the relic density from the second line of the standard output.
+Only RelExt/md_cxsm/main.cpp reads the third argument (omega goal) and searches
+for a parameter value that gives this relic density
+(M.FindParameter("svev", omegaGoal, 0.001)).
+
+To use another model, its main.cpp has to be adjusted first:
+  - read argv[3] as the target relic density,
+  - choose the parameter to vary and the search algorithm (FindParameter, ...),
+  - keep the output format that runRelExt() expects.
+Then build it with:  python3 build.py relext --relext-models <model>
+
+
+5. RelExt updates are not picked up automatically
+-------------------------------------------------
+Where:  RelExt/ (copy of RelExt v1.1 inside this repository)
+        build.py (builds the copy in RelExt/, does not download RelExt)
+
+DarkNexus contains a modified copy of RelExt (freeze-in added, omega goal as a
+command-line argument for cxsm, changes in beq_solver, maincl, relic_ops,
+root_finding and tac; see README.md). Unlike BlackHawk, RelExt is therefore not
+downloaded by build.py, and new releases on https://github.com/jplotnikov99/RelExt
+are not included automatically. The current DarkNexus code is not compatible
+with the upstream version (missing freeze-in and omega-goal interface).
+
+To update: merge the upstream changes into RelExt/ by hand, keep the DarkNexus
+modifications, and update the modification notes in README.md.
