@@ -51,6 +51,5 @@ part of this repository; `build.py` downloads the unmodified official release fr
 Please cite:
 - A. Arbey and J. Auffinger, Eur. Phys. J. C79 (2019) 693, [arXiv:1905.04268](https://arxiv.org/abs/1905.04268)
 - A. Arbey and J. Auffinger, Eur. Phys. J. C81 (2021) 910, [arXiv:2108.02737](https://arxiv.org/abs/2108.02737)
-- M. Calzà, [arXiv:2606.06339](https://arxiv.org/abs/2606.06339)
 - A. Arbey, M. Calzà, L. Malacher, D. Pedrotti, Y.F. Perez-Gonzalez, [arXiv:2606.06355](https://arxiv.org/abs/2606.06355)
 
