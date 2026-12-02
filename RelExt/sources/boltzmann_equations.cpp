@@ -1,0 +1,55 @@
+#include "../include/boltzmann_equations.hpp"
+
+namespace DT {
+
+BeqInfo::BeqInfo(AnnihilationAmps &AnAmps) : dof(*new Dof), AA(AnAmps), tac(AA) {}
+
+void BeqInfo::reset_tac_state(const bool full) { tac.clear_state(full); }
+
+bool BeqInfo::sort_inimasses(const VecString &ch_str) {
+    return tac.sort_inimasses(ch_str);
+}
+double BeqInfo::pre(const double &x) {
+    return sqrt(M_PI / (45 * G)) * AA.MDM / (x * x) * dof.g12(AA.MDM / x);
+}
+
+double BeqInfo::T_ent(const double &ent, const double &m) {
+    // assuming heff cte for the values of x (~25, ie, at FO) that are relevant
+    // (and small changes in ent)
+    return pow(45 * ent / (2 * M_PI * M_PI * dof.heff(m / 25)), 0.33333333);
+}
+
+double BeqInfo::ent_T(const double &x, const double &m) {
+    return 2 * M_PI * M_PI * m * m * m / (x * x * x) * dof.heff(m / x) / 45;
+}
+
+double BeqInfo::yeq(const double &x) {
+    double yeq = 0;
+    double mtemp;
+    double a = 1 / (AA.MDM * AA.MDM);
+    double Tinv = x / AA.MDM;
+
+    for (auto it : AA.bath_masses) {
+        mtemp = *AA.DSmasses[it];
+        yeq += AA.DSdof[it] * mtemp * mtemp * a * besselK2(Tinv * mtemp);
+    }
+    yeq *= 45 * x * x / (4 * dof.heff(1 / Tinv) * M_PI * M_PI * M_PI * M_PI);
+    return yeq;
+}
+
+double BeqInfo::dlogyeq(const double x) {
+    static const double h = 0.0001;
+    return (log(yeq(x + h)) - log(yeq(x - h))) / (2. * h);
+}
+
+double FOCondition::operator()(const double &x) {
+    return BI.pre(x) * BI.tac(x) * BI.yeq(x) * del * (del + 2) + BI.dlogyeq(x);
+}
+
+double FOAppr::operator()(const double &x) { return -BI.pre(x) * BI.tac(x); }
+
+void FOFull::operator()(const double &x, const double &y, double &dydx) {
+    dydx = BI.pre(x) * BI.tac(x) * (pow(BI.yeq(x), 2) - y * y);
+}
+
+}  // namespace DT
