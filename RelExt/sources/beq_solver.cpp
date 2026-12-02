@@ -58,12 +58,6 @@ double FOFI::operator()(const VecString &channels) {
                                        0., out, fof);
     ode.integrate();
     res = ystart;
-    std::ofstream outfile("../FI2.dat");
-    for (size_t i = 0; i < out.get_count(); i++) {
-      outfile << out.xsave[i] << "\t" << out.ysave[i] << "\t"
-              << BI.yeq(out.xsave[i]) << "\n";
-    }
-    outfile.close();
   }
 
   BI.tac.clear_state(true);

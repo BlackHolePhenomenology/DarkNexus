@@ -125,7 +125,6 @@ def getRelExtOutput(path, row=-1):
 
 
 def runRelExt(model, input, output, omegaGoal):
-    os.chdir("RelExt/build")
     RelExtRun = subprocess.run(
         [f"./{model}", input, output, omegaGoal],
         capture_output=True,

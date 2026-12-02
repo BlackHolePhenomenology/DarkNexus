@@ -42,6 +42,8 @@
 # Build file from Cmake
 RelExt/build/*
 RelExt/build/**/*
+RelExt/dataInput/*
+RelExt/dataOutput/*
 CMakeLists.txt.user
 CMakeCache.txt
 CMakeFiles
